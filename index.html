@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Hangi İslam Alimisin?</title>
+<title>Hangi İslam Âlimisin?</title>
 <style>
 :root{--bg1:#d8f3dc;--bg2:#b7e4c7;--card:#fff;--ink:#1b4332;--accent:#2d6a4f;--opt:#edf6f0;--muted:#52796f;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -31,7 +31,15 @@ background:var(--opt);color:var(--ink);font:inherit;font-size:16px;cursor:pointe
 transition:transform .1s,box-shadow .1s}
 .opt:hover{transform:rotate(-1deg) scale(1.02)}
 .opt:active{transform:translateY(4px);box-shadow:0 0 0 var(--ink)}
+.opt[aria-pressed="true"]{background:var(--accent);color:#fff;transform:translateY(2px);box-shadow:0 2px 0 var(--ink)}
+.opt[data-n]{position:relative}
+.opt[data-n]::before{content:attr(data-n);position:absolute;top:-10px;left:-10px;width:26px;height:26px;line-height:22px;border-radius:50%;background:var(--card);color:var(--ink);border:2px solid var(--ink);font-size:14px;font-weight:700}
+.opt:disabled{opacity:.5;cursor:not-allowed;transform:none}
 .go{background:var(--accent);color:#fff;font-size:18px}
+.nav{display:flex;gap:10px}
+.rank{list-style:none;padding:0;margin:8px 0 16px;text-align:left}
+.rank li{margin:12px 0}
+.rank .l{display:flex;justify-content:space-between;gap:8px;margin-bottom:4px}
 .tag{display:inline-block;padding:4px 12px;border-radius:99px;background:var(--accent);color:#fff;font-size:13px}
 </style>
 </head>
@@ -49,45 +57,71 @@ var S=[
 ["🔭","İbn-i Heysem","💡","Işık ve deney araştırmacısı","Gördüğün her şeyin nasıl çalıştığını deneyle test etmek istersin."],
 ["⚙️","Cezeri","🤖","Mekanik ve mühendislik dehası","Fikri somut bir makineye ya da çalışan bir düzene dönüştürmekten keyif alırsın."],
 ["🌌","Uluğ Bey","✨","Yıldızların hesaplayıcısı","Gece gökyüzünü izler, sabırla ölçüm yapar ve büyük resme bakarsın."],
-["📐","Ali Kuşçu","🗺️","Gökyüzü ve harita seyyahı","Bilgiyi yeni yerlere taşımayı, haritalar ve hesaplarla ufuk açmayı seversin."],
+["📐","Ali Kuşçu","🗺️","Gökyüzü ve hesap seyyahı","Bilgiyi yeni yerlere taşımayı, ölçüm ve hesaplarla ufuk açmayı seversin."],
 ["🏛️","İbn-i Haldun","📜","Toplum ve tarih gözlemcisi","Olayları tek başına değil, toplumun ve zamanın akışı içinde değerlendirirsin."],
 ["✨","El-Kindi","💠","Çok yönlü filozof","Felsefe, optik, müzik ve sayılar arasında köprü kurmaktan çekinmezsin."],
-["⚗️","Er-Razi","🧪","Deney ve şifa araştırmacısı","Not tutar, karşılaştırır, deneme yanılmayla en sağlam sonuca ulaşmaya çalışırsın."]
+["⚗️","Ebû Bekir er-Râzî","🧪","Deney ve şifa araştırmacısı","Not tutar, karşılaştırır, deneme yanılmayla en sağlam sonuca ulaşmaya çalışırsın."]
 ];
-var o=function(t,a,b){return{t:t,p:[a,b]}};
+// Her şık ilk âlime 2, varsa ikinci âlime 1 puan verir; sorunun puanı seçim sırasına göre azalan paylarla bölünür.
+var o=function(t,a,b){return{t:t,p:b==null?[a]:[a,b]}};
 var Q=[
-["Boş bir vaktinde en çok hangisi seni cezbeder?",[o("Gece gökyüzünü, yıldızları veya haritaları incelemek",3,7),o("Kendi kendine kalıp hayatın anlamı üzerine düşünmek",2,10),o("Karmaşık bir bulmacayı, sistemi ya da algoritmayı çözmek",4,6),o("İnsan bedenini, sağlığı ya da doğanın işleyişini araştırmak",0,11),o("Müzik, sanat ve toplum düzeni üzerine kafa yormak",1,9)]],
-["Bir problemle karşılaştığında ilk refleksin ne olur?",[o("Farklı kaynaklardan veri toplar, deneyip gözlemlerim",3,5),o("Adım adım, kural kural parçalara ayırıp net çözüm bulurum",4,6),o("Konunun köküne, felsefesine ve nedenine inerim",1,10),o("İç sesimi dinler, acele etmeden özünü kavramaya çalışırım",2,9),o("Belirtileri analiz edip pratik ve iyileştirici çözüm üretirim",0,11)]],
-["Seni en iyi tanımlayan çalışma tarzı hangisi?",[o("Sessiz, derin ve odaklanmış bir ortamda tek başıma ilerlemek",2,7),o("Farklı alanlar arasında gezmek, her şeyi birbirine bağlamak",3,10),o("Net kurallar, mantıksal adımlar ve düzenli yapı kurmak",4,8),o("Teoriyi pratiğe döküp somut bir faydaya dönüştürmek",0,6),o("Büyük resmi görüp kavramlar arasında bağ kurmak",1,9)]],
-["Arkadaş grubunda genelde hangi roldesin?",[o("Olayları soğukkanlı analiz edip mantıklı yol gösteren kişi",4,5),o("Derin sohbetler açan, bakış açısı değiştiren kişi",2,10),o("İlginç bilgiler, farklı kültürler ve keşifler paylaşan kişi",3,8),o("Herkesin derdine çare arayan, yardımcı olmayı seven kişi",0,11),o("Ortamı dengeleyen, uyumu ve ortak aklı sağlayan kişi",1,9)]],
-["Sence bilgi en çok ne işe yarar?",[o("Düzeni kurmaya ve karmaşayı sadeleştirmeye",4,6),o("İnsanı olgunlaştırmaya ve hakikate yaklaştırmaya",2,10),o("İnsanın sağlığına ve yaşam kalitesine dokunmaya",0,11),o("Dünyayı ve evreni daha iyi tanımaya",3,7),o("Toplumu ve düşünceyi daha uyumlu hâle getirmeye",1,9)]],
-["İdeal çalışma ortamın nasıl olurdu?",[o("Loş, sakin, dikkat dağıtıcısı az ve tamamen bana ait bir köşe",2,10),o("Kitapların, haritaların, notların ve gözlem araçlarının olduğu oda",3,8),o("Sade, düzenli, her şeyin yerli yerinde olduğu tertipli bir masa",4,7),o("Hem araştırma yapabileceğim hem uygulama deneyebileceğim atölye",6,5),o("Akustik olarak huzurlu, ilham veren, ferah bir mekân",1,11)]],
-["Yeni bir şehre gittiğinde ilk ne yaparsın?",[o("Şehir planını, sokak düzenini ve mimarisini incelerim",4,8),o("İnsanların kültürünü, dilini, tarihini ve coğrafyasını merak ederim",3,9),o("Şehirdeki huzurlu, sakin ve manevi atmosferi olan yerleri bulurum",2,10),o("Yerel mutfağı, şifalı bitkileri ve yaşam alışkanlıklarını gözlemlerim",0,11),o("Sanat, müzik ve fikir hayatının nerede aktığını araştırırım",1,5)]],
-["Bir tartışmada seni en çok ne ikna eder?",[o("Somut kanıt, ölçüm ve gözlem sonuçları",3,5),o("Tutarsızlığı olmayan, adım adım kanıtlanmış mantık zinciri",4,7),o("Kalbe ve vicdana hitap eden samimi bir içgörü",2,10),o("Gerçek hayatta işe yaradığının görülmesi",0,6),o("Hem aklı hem de ortak iyiliği gözeten dengeli bir yaklaşım",1,9)]],
-["Hangi cümle sana daha yakın geliyor?",[o("Bilmediğim bir şey kalmasın, her şeyi ölçüp keşfetmeliyim.",3,8),o("Karmaşık olan her şey basit kurallara indirgenebilir.",4,6),o("İnsan önce kendi iç dünyasını tanımalı.",2,10),o("Bilgi, insanın derdine derman oluyorsa değerlidir.",0,11),o("Erdemli bir hayat, akıl ve uyumla mümkündür.",1,9)]],
-["Bir kitap yazacak olsan konusu ne olurdu?",[o("Dünyanın şekli, uzak diyarlar ve doğa olayları",3,7),o("Zihni berraklaştıran, adım adım problem çözme yöntemleri",4,5),o("İnsanın kendini bulma yolculuğu ve kalp terbiyesi",2,10),o("Beden ve zihin sağlığını korumanın yolları",0,11),o("İdeal toplum düzeni, mutluluk ve müzik teorisi",1,9)]],
-["Zihnini dinlendirmek için ne yaparsın?",[o("Enstrüman dinlerim ya da melodiler üzerine düşünürüm",1,10),o("Sessizliğe çekilir, tefekkür ederim",2,7),o("Zeka oyunları, sudoku veya mantık bulmacaları çözerim",4,6),o("Doğada yürüyüş yapar, çevremi gözlemlerim",0,5),o("Belgesel izler, yeni coğrafyalar veya tarih okurum",3,8)]],
-["Bir projede ekip lideri olsan en çok neye dikkat edersin?",[o("İş bölümünün net ve hatasız planlanmasına",4,6),o("Ekip içi uyuma, adalete ve ortak vizyona",1,9),o("Herkesin niyetinin sağlam ve motivasyonunun samimi olmasına",2,10),o("Verilerin doğruluğuna ve objektif değerlendirmeye",3,7),o("Ortaya çıkan işin somut, uygulanabilir ve faydalı olmasına",0,11)]],
-["Seni en çok ne yorar?",[o("Kuralsızlık, dağınıklık ve belirsizlik",4,7),o("Yüzeysel sohbetler ve gürültülü kalabalıklar",2,10),o("Merak etmeyen, araştırmadan ezbere konuşan insanlar",3,5),o("Teoride kalıp hiçbir işe yaramayan uzun tartışmalar",0,6),o("Uyumsuzluk, kabalık ve estetikten uzak ortamlar",1,8)]],
-["Zaman makinen olsa hangi ana gitmek isterdin?",[o("Bilinmeyen kıtaların ve gökyüzünün ilk kez haritalandığı anlara",3,8),o("Büyük kütüphanelerde yeni hesaplama yöntemlerinin bulunduğu günlere",4,7),o("Kadim filozofların ve müzisyenlerin toplandığı meclislere",1,10),o("İnsanın kendini sorguladığı sessiz bir inziva dönemine",2,9),o("İlk büyük hastanelerin ve tıp okullarının kurulduğu zamana",0,11)]],
-["Hayat felsefeni tek kelimeyle özetlesen hangisi olurdu?",[o("Keşif",3,8),o("Düzen",4,6),o("Hakikat",2,10),o("Şifa",0,11),o("Uyum",1,9)]]
+["Boş bir vaktinde en çok hangisi seni cezbeder?",[o("Gece gökyüzünü, yıldızları veya haritaları incelemek",7,8),o("Kendi kendine kalıp hayatın anlamı üzerine düşünmek",2,10),o("Karmaşık bir bulmacayı, sistemi ya da algoritmayı çözmek",4,6),o("İnsan bedenini, sağlığı ya da doğanın işleyişini araştırmak",0,11),o("Müzik, sanat ve toplum düzeni üzerine kafa yormak",1,9)]],
+["Bir problemle karşılaştığında ilk refleksin ne olur?",[o("Farklı kaynaklardan veri toplar, deneyip gözlemlerim",5,3),o("Adım adım, kural kural parçalara ayırıp net çözüm bulurum",6,4),o("Konunun köküne, felsefesine ve nedenine inerim",10,9),o("İç sesimi dinler, acele etmeden özünü kavramaya çalışırım",2,1),o("Belirtileri analiz edip pratik ve iyileştirici çözüm üretirim",11,0)]],
+["Seni en iyi tanımlayan çalışma tarzı hangisi?",[o("Sessiz, derin ve odaklanmış bir ortamda tek başıma ilerlemek",5,2),o("Farklı alanlar arasında gezmek, her şeyi birbirine bağlamak",3,10),o("Net kurallar, mantıksal adımlar ve düzenli yapı kurmak",1,4),o("Teoriyi pratiğe döküp somut bir faydaya dönüştürmek",6,11),o("Büyük resmi görüp kavramlar arasında bağ kurmak",0,9)]],
+["Arkadaş grubunda genelde hangi roldesin?",[o("Olayları soğukkanlı analiz edip mantıklı yol gösteren kişi",9,4),o("Derin sohbetler açan, bakış açısı değiştiren kişi",10,2),o("İlginç bilgiler, farklı kültürler ve keşifler paylaşan kişi",3,8),o("Herkesin derdine çare arayan, yardımcı olmayı seven kişi",0,11),o("Ortamı dengeleyen, uyumu ve ortak aklı sağlayan kişi",7,1)]],
+["Sence bilgi en çok ne işe yarar?",[o("Düzeni kurmaya ve karmaşayı sadeleştirmeye",4,6),o("İnsanı olgunlaştırmaya ve hakikate yaklaştırmaya",2,5),o("İnsanın sağlığına ve yaşam kalitesine dokunmaya",0,11),o("Dünyayı ve evreni daha iyi tanımaya",7,3),o("Toplumu ve düşünceyi daha uyumlu hâle getirmeye",9,1)]],
+["İdeal çalışma ortamın nasıl olurdu?",[o("Loş, sakin, dikkat dağıtıcısı az ve tamamen bana ait bir köşe",5,2),o("Kitapların, haritaların, notların ve gözlem araçlarının olduğu oda",7,8),o("Sade, düzenli, her şeyin yerli yerinde olduğu tertipli bir masa",4),o("Hem araştırma yapabileceğim hem uygulama deneyebileceğim atölye",6,11),o("Akustik olarak huzurlu, ilham veren, ferah bir mekân",1,10)]],
+["Yeni bir şehre gittiğinde ilk ne yaparsın?",[o("Şehir planını, sokak düzenini ve mimarisini incelerim",8,4),o("İnsanların kültürünü, dilini, tarihini ve coğrafyasını merak ederim",3,9),o("Şehirdeki huzurlu, sakin ve manevi atmosferi olan yerleri bulurum",2),o("Yerel mutfağı, şifalı bitkileri ve yaşam alışkanlıklarını gözlemlerim",11,0),o("Sanat, müzik ve fikir hayatının nerede aktığını araştırırım",10,1)]],
+["Bir tartışmada seni en çok ne ikna eder?",[o("Somut kanıt, ölçüm ve gözlem sonuçları",3,11),o("Tutarsızlığı olmayan, adım adım kanıtlanmış mantık zinciri",5,1),o("Kalbe ve vicdana hitap eden samimi bir içgörü",2),o("Gerçek hayatta işe yaradığının görülmesi",6,0),o("Hem aklı hem de ortak iyiliği gözeten dengeli bir yaklaşım",7,9)]],
+["Hangi cümle sana daha yakın geliyor?",[o("Bilmediğim bir şey kalmasın, her şeyi ölçüp keşfetmeliyim.",8,3),o("Karmaşık olan her şey basit kurallara indirgenebilir.",4,6),o("İnsan önce kendi iç dünyasını tanımalı.",2),o("Bilgi, insanın derdine derman oluyorsa değerlidir.",11,0),o("Erdemli bir hayat, akıl ve uyumla mümkündür.",1,10)]],
+["Bir kitap yazacak olsan konusu ne olurdu?",[o("Dünyanın şekli, uzak diyarlar ve doğa olayları",8,3),o("Zihni berraklaştıran, adım adım problem çözme yöntemleri",4,5),o("İnsanın kendini bulma yolculuğu ve kalp terbiyesi",2),o("Beden ve zihin sağlığını korumanın yolları",0,11),o("İdeal toplum düzeni, mutluluk ve müzik teorisi",1,9)]],
+["Zihnini dinlendirmek için ne yaparsın?",[o("Enstrüman dinlerim ya da melodiler üzerine düşünürüm",10,11),o("Sessizliğe çekilir, tefekkür ederim",2),o("Zeka oyunları, sudoku veya mantık bulmacaları çözerim",8,4),o("Doğada yürüyüş yapar, çevremi gözlemlerim",1,5),o("Belgesel izler, yeni coğrafyalar veya tarih okurum",9,3)]],
+["Bir projede ekip lideri olsan en çok neye dikkat edersin?",[o("İş bölümünün net ve hatasız planlanmasına",11,4),o("Ekip içi uyuma, adalete ve ortak vizyona",9,1),o("Herkesin niyetinin sağlam ve motivasyonunun samimi olmasına",2),o("Verilerin doğruluğuna ve objektif değerlendirmeye",8,7),o("Ortaya çıkan işin somut, uygulanabilir ve faydalı olmasına",6,0)]],
+["Seni en çok ne yorar?",[o("Kuralsızlık, dağınıklık ve belirsizlik",4),o("Yüzeysel sohbetler ve gürültülü kalabalıklar",5,2),o("Merak etmeyen, araştırmadan ezbere konuşan insanlar",11,9),o("Teoride kalıp hiçbir işe yaramayan uzun tartışmalar",6,0),o("Uyumsuzluk, kabalık ve estetikten uzak ortamlar",1,10)]],
+["Zaman makinen olsa hangi ana gitmek isterdin?",[o("Bilinmeyen kıtaların ve gökyüzünün ilk kez haritalandığı anlara",7,3),o("Büyük kütüphanelerde yeni hesaplama yöntemlerinin bulunduğu günlere",4,8),o("Kadim filozofların ve müzisyenlerin toplandığı meclislere",10,1),o("İnsanın kendini sorguladığı sessiz bir inziva dönemine",9,2),o("İlk büyük hastanelerin ve tıp okullarının kurulduğu zamana",11,0)]],
+["Hayat felsefeni tek kelimeyle özetlesen hangisi olurdu?",[o("Keşif",3,8),o("Düzen",4,6),o("Hakikat",10,2),o("Şifa",0,11),o("Uyum",1,9)]]
 ];
-var app=document.getElementById("app"),i=0,skor=[];
-function reset(){i=0;skor=S.map(function(){return 0});intro()}
+var app=document.getElementById("app"),i=0,cevap=[],dizi=[];
+// Şıklar her çözümde karışık sırayla gösterilir; yoksa hep üstteki şıkkın âlimi ilk tıklanan olur.
+function karistir(q){var a=q[1].map(function(_,n){return n}),j,r,t;for(j=a.length-1;j>0;j--){r=Math.floor(Math.random()*(j+1));t=a[j];a[j]=a[r];a[r]=t}return a}
+function reset(){i=0;cevap=Q.map(function(){return[]});dizi=Q.map(karistir);intro()}
 function intro(){
- app.innerHTML='<div class="big">📜</div><h1>Hangi İslam Âlimisin?</h1><p>15 soruluk keyifli bir karakter testi. Merakın, düzenin ve düşünce tarzın seni hangi âlime yaklaştırıyor?</p><button class="opt go" id="b">Teste Başla ✨</button>';
+ app.innerHTML='<div class="big">📜</div><h1>Hangi İslam Âlimisin?</h1><p>15 soruluk keyifli bir karakter testi. Merakın, düzenin ve düşünce tarzın seni hangi âlime yaklaştırıyor?</p><p class="muted">Her soruda birden fazla şık seçebilirsin. Seçim sıran önemli: ilk seçtiğin en çok, sonrakiler sırayla biraz daha az puan getirir.</p><button class="opt go" id="b">Teste Başla ✨</button>';
  document.getElementById("b").onclick=ask;
 }
 function ask(){
  if(i>=Q.length)return bitir();
- var q=Q[i];
- app.innerHTML='<div class="bar"><i style="width:'+(i/Q.length*100)+'%"></i></div><p class="muted">Soru '+(i+1)+' / '+Q.length+'</p><h2>'+q[0]+'</h2><div id="ops"></div>';
- var box=document.getElementById("ops");
- q[1].forEach(function(x){
-  var b=document.createElement("button");b.className="opt";b.textContent=x.t;
-  b.onclick=function(){x.p.forEach(function(s){skor[s]++});i++;ask()};
-  box.appendChild(b);
+ var q=Q[i],sec=cevap[i],son=i==Q.length-1;
+ app.innerHTML='<div class="bar"><i style="width:'+(i/Q.length*100)+'%"></i></div><p class="muted">Soru '+(i+1)+' / '+Q.length+'</p><h2>'+q[0]+'</h2><p class="muted">Sana uyan her şıkkı seçebilirsin. İlk seçtiğin en ağır basar.</p><div id="ops"></div><div class="nav">'+(i?'<button class="opt" id="g">← Geri</button>':'')+'<button class="opt go" id="d">'+(son?'Sonucu Gör ✨':'Devam →')+'</button></div>';
+ var box=document.getElementById("ops"),d=document.getElementById("d"),g=document.getElementById("g"),bs=[];
+ function ciz(){
+  bs.forEach(function(b,n){var k=sec.indexOf(n);b.setAttribute("aria-pressed",k>-1);if(k>-1)b.setAttribute("data-n",k+1);else b.removeAttribute("data-n")});
+  d.disabled=!sec.length;
+ }
+ dizi[i].forEach(function(n){
+  var b=document.createElement("button");b.className="opt";b.textContent=q[1][n].t;
+  b.onclick=function(){var k=sec.indexOf(n);if(k>-1)sec.splice(k,1);else sec.push(n);ciz()};
+  box.appendChild(b);bs[n]=b;
  });
+ ciz();
+ d.onclick=function(){i++;ask()};
+ if(g)g.onclick=function(){i--;ask()};
+}
+function puanla(){
+ var skor=S.map(function(){return 0}),maks=S.map(function(){return 0}),ana=S.map(function(){return 0});
+ Q.forEach(function(q,n){
+  var enIyi=S.map(function(){return 0}),sec=cevap[n],L=q[1].length,top=sec.length*L-sec.length*(sec.length-1)/2;
+  q[1].forEach(function(x,m){
+   var k=sec.indexOf(m),pay=k>-1?(L-k)/top:0;
+   x.p.forEach(function(s,j){
+    var w=2-j;
+    if(w>enIyi[s])enIyi[s]=w;
+    skor[s]+=w*pay;if(!j)ana[s]+=pay;
+   });
+  });
+  enIyi.forEach(function(w,s){maks[s]+=w});
+ });
+ return S.map(function(_,s){return{s:s,y:maks[s]?skor[s]/maks[s]*100:0,a:ana[s]}}).sort(function(a,b){return b.y-a.y||b.a-a.a||a.s-b.s});
 }
 function bitir(){
  var msg=["Kütüphane rafları taranıyor…","Yıldız haritaları ve notlar inceleniyor…","Düşünce çizgin hesaplanıyor…","Âlim profilin hazırlandı…"],k=0;
@@ -95,9 +129,9 @@ function bitir(){
  var t=setInterval(function(){k++;if(k<msg.length){document.getElementById("m").textContent=msg[k]}else{clearInterval(t);sonuc()}},700);
 }
 function sonuc(){
- var idx=S.map(function(_,n){return n}).sort(function(a,b){return skor[b]-skor[a]});
- var r=S[idx[0]],g=S[idx[1]];
- app.innerHTML='<div class="big">'+r[0]+'</div><p class="tag">Sana En Yakın Âlim</p><h1>'+r[1]+'</h1><h2>'+r[3]+'</h2><p>'+r[4]+'</p><p class="muted">İkinci güçlü eşleşme: '+g[1]+' '+g[0]+'</p><button class="opt go" id="b">Tekrar Çöz 🔁</button>';
+ var sira=puanla(),r=S[sira[0].s];
+ var liste=sira.slice(0,5).map(function(x){var a=S[x.s],y=Math.round(x.y);return'<li><div class="l"><span>'+a[0]+' '+a[1]+'</span><b>%'+y+'</b></div><div class="bar"><i style="width:'+y+'%"></i></div></li>'}).join("");
+ app.innerHTML='<div class="big">'+r[0]+'</div><p class="tag">Sana En Yakın Âlim</p><h1>'+r[1]+'</h1><h2>'+r[3]+'</h2><p>'+r[4]+'</p><h2>Uyum Sıralaman</h2><ol class="rank">'+liste+'</ol><button class="opt go" id="b">Tekrar Çöz 🔁</button>';
  document.getElementById("b").onclick=reset;
 }
 reset();
